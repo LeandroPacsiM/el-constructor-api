@@ -1,0 +1,21 @@
+# Build
+target/
+*.jar
+*.original
+
+# Uploads en caliente (fotos de perfil subidas en ejecución)
+uploads/
+
+# Maven
+.mvn/wrapper/maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.properties
+
+# IDE / OS
+.idea/
+*.iml/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Env
+.env
