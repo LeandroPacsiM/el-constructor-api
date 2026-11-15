@@ -3,9 +3,12 @@ package com.elconstructor.api.service;
 import com.elconstructor.api.dto.response.ResumenResponse;
 import com.elconstructor.api.dto.response.TopProductoResponse;
 import com.elconstructor.api.dto.response.VentaDiaResponse;
+import com.elconstructor.api.dto.response.PedidoResponse;
+import com.elconstructor.api.dto.response.VentasResponse;
 import com.elconstructor.api.entity.Pedido;
 import com.elconstructor.api.entity.Producto;
 import com.elconstructor.api.entity.Usuario;
+import com.elconstructor.api.exception.SolicitudInvalidaException;
 import com.elconstructor.api.repository.PedidoItemRepository;
 import com.elconstructor.api.repository.PedidoRepository;
 import com.elconstructor.api.repository.ProductoRepository;
@@ -76,8 +79,7 @@ public class ReporteService {
 	}
 
 	@Transactional(readOnly = true)
-	public List<VentaDiaResponse> ventasPorDia(int dias) {
-		int n = Math.min(Math.max(dias, 1), 30);
+	public List<VentaDiaResponse> ventasPorDia(int dias) {		int n = Math.min(Math.max(dias, 1), 30);
 		LocalDate hoy = LocalDate.now();
 		Map<LocalDate, long[]> conteo = new LinkedHashMap<>();
 		Map<LocalDate, double[]> ingresos = new LinkedHashMap<>();
@@ -99,5 +101,25 @@ public class ReporteService {
 		List<VentaDiaResponse> salida = new ArrayList<>();
 		conteo.forEach((fecha, c) -> salida.add(new VentaDiaResponse(fecha, c[0], ingresos.get(fecha)[0])));
 		return salida;
+	}
+
+	// Ventas filtrables para el módulo de reportes (excluye CANCELADO).
+	// Sin filtros = todas (tienda + online). canal: TIENDA|ONLINE.
+	// vendedorId: solo ventas de mostrador de ese vendedor.
+	@Transactional(readOnly = true)
+	public VentasResponse ventas(String canal, Long vendedorId) {
+		String c = (canal == null || canal.isBlank()) ? null : canal.trim().toUpperCase();
+		if (c != null && !"ONLINE".equals(c) && !"TIENDA".equals(c)) {
+			throw new SolicitudInvalidaException("Canal inválido (ONLINE o TIENDA)");
+		}
+		List<PedidoResponse> lista = pedidos.findAllByOrderByFechaDesc().stream()
+				.filter(p -> !"CANCELADO".equals(p.getEstado()))
+				.filter(p -> c == null || c.equals(p.getCanal()))
+				.filter(p -> vendedorId == null
+						|| (p.getVendedor() != null && vendedorId.equals(p.getVendedor().getId())))
+				.map(PedidoResponse::de)
+				.toList();
+		double total = lista.stream().mapToDouble(PedidoResponse::total).sum();
+		return new VentasResponse(lista.size(), total, lista);
 	}
 }

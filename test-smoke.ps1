@@ -285,6 +285,21 @@ Check "reportes cliente -> 403" {
 Check "reportes staff -> 403" {
   Assert ((ApiStatus GET "/reportes/resumen" $tokS $null) -eq 403) "no fue 403"
 }
+Check "ventas todas admin -> 200" {
+  $r = Api GET "/reportes/ventas" $tokA
+  Assert ($r.cantidad -ge 2 -and $r.total -gt 0 -and $r.pedidos.Count -eq $r.cantidad) "ventas invalidas"
+}
+Check "ventas filtra canal y vendedor" {
+  $me = Api GET "/usuarios/me" $tokS
+  $tv = Api GET "/reportes/ventas?vendedorId=$($me.id)" $tokA
+  Assert ($tv.cantidad -ge 1 -and $tv.total -gt 0) "filtro vendedor malo"
+  $on = Api GET "/reportes/ventas?canal=ONLINE" $tokA
+  Assert ($on.cantidad -ge 1) "filtro online malo"
+  Assert ((ApiStatus GET "/reportes/ventas?canal=MOSTRADOR" $tokA $null) -eq 400) "canal malo no fue 400"
+}
+Check "ventas staff -> 403" {
+  Assert ((ApiStatus GET "/reportes/ventas" $tokS $null) -eq 403) "no fue 403"
+}
 
 # --- Limpieza: borrar pedido y producto de prueba, restaurar stock ---
 Check "limpieza" {
@@ -307,7 +322,7 @@ Check "limpieza" {
     Api PATCH "/productos/$prodId/estado" $tokA @{ activo = $false } | Out-Null
   }
   try {
-    Api PUT "/productos/1" $tokA @{ nombre = "Cemento Andino 42.5kg"; precio = 28.5; stock = $stockOrig; categoria = "Cemento"; imagen = "http://192.168.18.228:8080/api/img/cemento-andino.jpg" } | Out-Null
+    Api PUT "/productos/1" $tokA @{ nombre = "Cemento Andino 42.5kg"; precio = 28.5; stock = $stockOrig; categoria = "Cemento"; imagen = "http://192.168.1.53:8080/api/img/cemento-andino.jpg" } | Out-Null
   } catch {
     throw "no se pudo restaurar stock: $($_.Exception.Message)"
   }

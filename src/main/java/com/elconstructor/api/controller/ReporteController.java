@@ -3,6 +3,7 @@ package com.elconstructor.api.controller;
 import com.elconstructor.api.dto.response.ResumenResponse;
 import com.elconstructor.api.dto.response.TopProductoResponse;
 import com.elconstructor.api.dto.response.VentaDiaResponse;
+import com.elconstructor.api.dto.response.VentasResponse;
 import com.elconstructor.api.exception.AccesoDenegadoException;
 import com.elconstructor.api.security.AuthPrincipal;
 import com.elconstructor.api.service.ReporteService;
@@ -46,6 +47,16 @@ public class ReporteController {
 			@RequestParam(required = false, defaultValue = "7") int dias) {
 		exigirAdmin();
 		return reportes.ventasPorDia(dias);
+	}
+
+	// Ventas filtrables para reportes: ?canal=TIENDA|ONLINE&vendedorId=
+	// Excluye CANCELADO. Sin filtros = todas (tienda + online).
+	@GetMapping("/ventas")
+	public VentasResponse ventas(
+			@RequestParam(required = false) String canal,
+			@RequestParam(required = false) Long vendedorId) {
+		exigirAdmin();
+		return reportes.ventas(canal, vendedorId);
 	}
 
 	private void exigirAdmin() {

@@ -98,6 +98,7 @@ Públicos: `POST /usuarios/login`, `POST /usuarios`, `POST /usuarios/recuperar`,
 | GET    | /reportes/resumen         | ADMIN | Cifras (sin CANCELADO en ventas)         |
 | GET    | /reportes/top-productos   | ADMIN | Ranking por unidades + ingresos          |
 | GET    | /reportes/ventas-por-dia  | ADMIN | Serie diaria con ceros                    |
+| GET    | /reportes/ventas?canal=&vendedorId= | ADMIN | Ventas filtrables (excluye CANCELADO) |
 
 Errores siempre JSON `{"message": "..."}`: 401 credenciales/token,
 403 sin permiso, 404 inexistente, 409 duplicado, 400 validación/negocio.
@@ -110,7 +111,7 @@ separa rutas públicas de autenticadas.
 
 ```powershell
 .\mvnw.cmd test        # context-load contra BD real
-.\test-smoke.ps1       # 41 checks end-to-end (STAFF, tienda y recojo); limpia sus datos con psql local
+.\test-smoke.ps1       # 44 checks end-to-end (STAFF, tienda, recojo y ventas); limpia sus datos con psql local
 ```
 
 `test-smoke.ps1` acepta `-PgHost/-PgPort/-PgUser/-PgPassword/-PgDatabase` si

@@ -101,6 +101,7 @@ Notas:
 | GET | `/pedidos/online` | STAFF/ADMIN | `?estado=` opcional | 200 lista de pedidos online |
 | GET | `/pedidos/recojo/{codigo}` | STAFF/ADMIN | — | 200 pedido | 404 si no existe |
 | POST | `/pedidos/recojo/entregar` | STAFF/ADMIN | `{ codigo }` | 200 pedido `ENTREGADO` | 400 si ya fue entregado/cancelado |
+| GET | `/reportes/ventas?canal=&vendedorId=` | ADMIN | filtros opcionales | 200 `{cantidad,total,pedidos}` (excluye CANCELADO) | 400 canal inválido |
 
 ### 5.2 Endpoints existentes que cambian
 
@@ -178,9 +179,9 @@ Tabs según rol:
 - **STAFF:** Caja · Recojos · Perfil.
 - **ADMIN:** Catálogo (= gestión de productos unificada: publicados +
   inhabilitados, crear, editar, stock, descontinuar/restaurar) + Dashboard +
-  Usuarios + Perfil. Sin Caja, sin Recojos, sin pedidos y sin comprar. El
-  Perfil del ADMIN no muestra sección Administración (ya todo está en los tabs)
-  y solo tiene cambiar clave, preferencias y cerrar sesión.
+  Reportes (ventas totales / por vendedor / solo online + PDF) + Perfil.
+  Usuarios se gestiona desde el Perfil. Sin Caja, sin Recojos, sin pedidos y
+  sin comprar.
 
 Pantallas nuevas en `src/screens/staff/`:
 
