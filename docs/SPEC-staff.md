@@ -140,12 +140,16 @@ Notas:
 
 ## 6. Máquina de estados
 
-Online:
+Online (simplificado a pedido del dueño: solo PENDIENTE y ENTREGADO en la UI):
 
 ```
-PENDIENTE -> CONFIRMADO -> EN_PREPARACION -> LISTO_PARA_RECOGER -> ENTREGADO
+PENDIENTE -> ENTREGADO (solo con el código de recojo)
      \-> CANCELADO (solo ADMIN)
 ```
+
+El backend aún acepta los estados intermedios (`CONFIRMADO`, `EN_PREPARACION`,
+`LISTO_PARA_RECOGER`, `ENVIADO`) por compatibilidad, pero la app ya no los muestra
+ni los avanza: Recojos filtra solo PENDIENTE/ENTREGADO.
 
 Tienda:
 
