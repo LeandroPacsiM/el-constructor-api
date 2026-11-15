@@ -111,7 +111,7 @@ separa rutas públicas de autenticadas.
 
 ```powershell
 .\mvnw.cmd test        # context-load contra BD real
-.\test-smoke.ps1       # 44 checks end-to-end (STAFF, tienda, recojo y ventas); limpia sus datos con psql local
+.\test-smoke.ps1       # 46 checks end-to-end (STAFF, tienda, recojo y ventas); limpia sus datos con psql local
 ```
 
 `test-smoke.ps1` acepta `-PgHost/-PgPort/-PgUser/-PgPassword/-PgDatabase` si

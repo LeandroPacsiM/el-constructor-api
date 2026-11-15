@@ -99,6 +99,7 @@ Notas:
 |--------|------|-------|--------------|-----------|
 | POST | `/pedidos/tienda` | STAFF/ADMIN | `{ items:[{productoId,cantidad}], clienteNombre? }` | 201 `PedidoResponse` (canal `TIENDA`, estado `ENTREGADO`, vendedor = token) |
 | GET | `/pedidos/online` | STAFF/ADMIN | `?estado=` opcional | 200 lista de pedidos online |
+| GET | `/pedidos/tienda` | STAFF/ADMIN | — | 200 lista de ventas de mostrador |
 | GET | `/pedidos/recojo/{codigo}` | STAFF/ADMIN | — | 200 pedido | 404 si no existe |
 | POST | `/pedidos/recojo/entregar` | STAFF/ADMIN | `{ codigo }` | 200 pedido `ENTREGADO` | 400 si ya fue entregado/cancelado |
 | GET | `/reportes/ventas?canal=&vendedorId=` | ADMIN | filtros opcionales | 200 `{cantidad,total,pedidos}` (excluye CANCELADO) | 400 canal inválido |
@@ -187,7 +188,8 @@ Pantallas nuevas en `src/screens/staff/`:
 
 - `PosScreen`: búsqueda de productos, cantidades, ticket, total y cobrar.
 - `ReceiptScreen` (o modal): folio, fecha, vendedor, items, total y "Nueva venta".
-- `PickupsScreen`: lista de pedidos online, entrada de código y confirmación.
+- `PickupsScreen`: online pendientes + ventas de mostrador (nacen ENTREGADO),
+  filtro PENDIENTE/ENTREGADO, entrada de código y confirmación.
 
 Cambios en pantallas existentes:
 

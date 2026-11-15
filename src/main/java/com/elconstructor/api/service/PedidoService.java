@@ -57,6 +57,11 @@ public class PedidoService {
 	}
 
 	@Transactional(readOnly = true)
+	public List<Pedido> listarTienda() {
+		return pedidos.findByCanalOrderByFechaDesc(CANAL_TIENDA);
+	}
+
+	@Transactional(readOnly = true)
 	public Pedido obtener(Long id) {
 		return pedidos.findById(id)
 				.orElseThrow(() -> new RecursoNoEncontradoException("Pedido no existe"));

@@ -66,6 +66,13 @@ public class PedidoController {
 		return pedidos.listarOnline().stream().map(PedidoResponse::de).toList();
 	}
 
+	// Ventas de mostrador (STAFF/ADMIN): nacen ENTREGADO, sin código.
+	@GetMapping("/tienda")
+	public List<PedidoResponse> listarTienda() {
+		exigirStaffOAdmin();
+		return pedidos.listarTienda().stream().map(PedidoResponse::de).toList();
+	}
+
 	// Vista previa del pedido antes de entregarlo (STAFF/ADMIN).
 	@GetMapping("/recojo/{codigo}")
 	public PedidoResponse buscarRecojo(@PathVariable String codigo) {

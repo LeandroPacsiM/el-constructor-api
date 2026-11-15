@@ -22,12 +22,10 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// Agregados de solo lectura para el dashboard (no tocan el esquema).
-// Las ventas e ingresos excluyen pedidos CANCELADO.
 @Service
 public class ReporteService {
 
-	private static final int STOCK_BAJO = 20; // igual que el aviso del catálogo
+	private static final int STOCK_BAJO = 20;
 
 	private final UsuarioRepository usuarios;
 	private final ProductoRepository productos;

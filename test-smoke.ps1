@@ -300,6 +300,13 @@ Check "ventas filtra canal y vendedor" {
 Check "ventas staff -> 403" {
   Assert ((ApiStatus GET "/reportes/ventas" $tokS $null) -eq 403) "no fue 403"
 }
+Check "staff lista tienda -> 200" {
+  $t = Api GET "/pedidos/tienda" $tokS
+  Assert ($t.Count -ge 1 -and ($t | Where-Object { $_.canal -ne "TIENDA" }).Count -eq 0) "tienda invalida"
+}
+Check "tienda cliente -> 403" {
+  Assert ((ApiStatus GET "/pedidos/tienda" $tokC $null) -eq 403) "no fue 403"
+}
 
 # --- Limpieza: borrar pedido y producto de prueba, restaurar stock ---
 Check "limpieza" {
