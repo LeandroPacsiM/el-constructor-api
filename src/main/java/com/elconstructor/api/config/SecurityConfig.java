@@ -27,6 +27,10 @@ public class SecurityConfig {
 	@Bean
 	SecurityFilterChain filtro(HttpSecurity http) throws Exception {
 		http
+				// CORS del CorsConfig (orígenes LAN cambiantes): atiende el preflight
+				// OPTIONS antes de exigir auth (en web el navegador lo pide siempre).
+				.cors(cors -> {
+				})
 				.csrf(csrf -> csrf.disable())
 				.sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.exceptionHandling(errores -> errores
