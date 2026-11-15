@@ -25,7 +25,7 @@ De ahí en adelante **el esquema lo manda el backend** al arrancar:
    (tablas, FKs e índices). Lleva el registro en `flyway_schema_history`.
 2. **Hibernate** solo valida (`ddl-auto=validate`): si una entidad no calza
    con la BD, la API no arranca.
-3. **`DataLoader`** asegura los seeds: 2 usuarios y 8 productos (inserta
+3. **`DataLoader`** asegura los seeds: 3 usuarios (cliente, staff, admin) y 8 productos (inserta
    solo lo que falta y nunca pisa precio/stock editados). Además corrige la
    URL de las 8 fotos base si cambió la IP LAN.
 
@@ -73,14 +73,14 @@ Públicos: `POST /usuarios/login`, `POST /usuarios`, `POST /usuarios/recuperar`,
 | Método | Ruta                      | Rol   | Descripción                              |
 | ------ | ------------------------- | ----- | ---------------------------------------- |
 | POST   | /usuarios/login           | —     | Login → `{ token, user }` (401 + mensaje)|
-| POST   | /usuarios                 | —     | Registro (siempre CLIENTE si no indica)  |
+| POST   | /usuarios                 | —     | Registro (siempre crea CLIENTE)            |
 | POST   | /usuarios/recuperar       | —     | Fija clave nueva con solo el documento   |
 | PATCH  | /usuarios/password        | auth  | Cambio de clave propia                   |
 | PUT    | /usuarios/perfil          | auth  | Edita nombre propio                      |
 | POST   | /usuarios/foto            | auth  | Sube foto de perfil                      |
 | GET    | /usuarios/me              | auth  | Perfil del token (valida sesión)         |
 | GET    | /usuarios, /usuarios/{id} | ADMIN | Gestión de usuarios                      |
-| PATCH  | /usuarios/{id}/rol        | ADMIN | `CLIENTE`/`ADMIN` (no autodegradarse)    |
+| PATCH  | /usuarios/{id}/rol        | ADMIN | `CLIENTE`/`STAFF`/`ADMIN` (no autodegradarse) |
 | PATCH  | /usuarios/{id}/estado     | ADMIN | Borrado lógico (no autodesactivarse)     |
 | GET    | /productos?q=&categoria=   | —     | Catálogo (solo activos)                  |
 | GET    | /productos?inactivos=true | ADMIN | Catálogo completo                        |
@@ -90,7 +90,11 @@ Públicos: `POST /usuarios/login`, `POST /usuarios`, `POST /usuarios/recuperar`,
 | GET    | /pedidos?userId=          | propio| Historial (CLIENTE solo el suyo)         |
 | POST   | /pedidos                  | auth  | Crea pedido (valida stock, total server) |
 | GET    | /pedidos/todos            | ADMIN | Todos los pedidos                        |
-| PATCH  | /pedidos/{id}/estado      | ADMIN | PENDIENTE→…→ENTREGADO/CANCELADO          |
+| PATCH  | /pedidos/{id}/estado      | ADMIN | Todos los estados                        |
+| POST   | /pedidos/tienda           | STAFF | Venta de mostrador (canal TIENDA, nace ENTREGADO) |
+| GET    | /pedidos/online           | STAFF | Online para preparar/entregar            |
+| GET    | /pedidos/recojo/{codigo}  | STAFF | Vista previa por codigo de recojo        |
+| POST   | /pedidos/recojo/entregar  | STAFF | Entrega con codigo (online -> ENTREGADO) |
 | GET    | /reportes/resumen         | ADMIN | Cifras (sin CANCELADO en ventas)         |
 | GET    | /reportes/top-productos   | ADMIN | Ranking por unidades + ingresos          |
 | GET    | /reportes/ventas-por-dia  | ADMIN | Serie diaria con ceros                    |
@@ -106,7 +110,7 @@ separa rutas públicas de autenticadas.
 
 ```powershell
 .\mvnw.cmd test        # context-load contra BD real
-.\test-smoke.ps1       # 26 checks end-to-end; limpia sus datos con psql local
+.\test-smoke.ps1       # 41 checks end-to-end (STAFF, tienda y recojo); limpia sus datos con psql local
 ```
 
 `test-smoke.ps1` acepta `-PgHost/-PgPort/-PgUser/-PgPassword/-PgDatabase` si
@@ -114,5 +118,8 @@ la BD no está en `localhost:5432/el_constructor`.
 
 ## Seeds
 
-`cliente@test.com / 123456` (CLIENTE), `admin@test.com / admin123` (ADMIN).
+`cliente@test.com / 123456` (CLIENTE), `staff@test.com / 123456` (STAFF),
+`admin@test.com / admin123` (ADMIN).
 Los define `config/DataLoader.java`; no hay seeds en SQL.
+Migraciones: `V1__esquema_inicial.sql` + `V2__staff_ventas_recojo.sql` (canal, vendedor,
+codigo de recojo, cliente de mostrador).
