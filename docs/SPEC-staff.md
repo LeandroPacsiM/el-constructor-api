@@ -53,11 +53,11 @@ Fuera de alcance de esta fase:
 | Ver catálogo público | sí | sí | sí |
 | Carrito y pedido online | sí | no | no |
 | Ver sus propios pedidos | sí | no | no |
-| Ver pedidos online para preparar | no | sí | sí |
-| Venta de tienda (caja) | no | sí | sí |
-| Entregar pedido online con código | no | sí | sí |
-| Ver todos los pedidos | no | no | sí |
-| Cambiar estado de pedido | no | solo online, sin `ENTREGADO` directo | todos |
+| Ver pedidos online para preparar | no | sí | no |
+| Venta de tienda (caja) | no | sí | no |
+| Entregar pedido online con código | no | sí | no |
+| Ver todos los pedidos | no | no | no (sin UI; el endpoint `/todos` sigue reservado ADMIN) |
+| Cambiar estado de pedido | no | solo online, sin `ENTREGADO` directo | no (sin UI) |
 | CRUD productos / stock | no | no | sí |
 | Usuarios y roles | no | no | sí |
 | Reportes / dashboard | no | no | sí |
@@ -172,9 +172,11 @@ Tabs según rol:
 
 - **CLIENTE:** Catálogo · Carrito · Pedidos · Perfil.
 - **STAFF:** Caja · Recojos · Perfil.
-- **ADMIN:** Catálogo (supervisión: publicados + inhabilitados, sin compra) · Perfil
-  (Usuarios/Productos/Pedidos/Dashboard siguen en Perfil; la gestión de
-  productos es donde crea, inhabilita y actualiza stock).
+- **ADMIN:** Catálogo (= gestión de productos unificada: publicados +
+  inhabilitados, crear, editar, stock, descontinuar/restaurar) + Dashboard +
+  Usuarios + Perfil. Sin Caja, sin Recojos, sin pedidos y sin comprar. El
+  Perfil del ADMIN no muestra sección Administración (ya todo está en los tabs)
+  y solo tiene cambiar clave, preferencias y cerrar sesión.
 
 Pantallas nuevas en `src/screens/staff/`:
 
