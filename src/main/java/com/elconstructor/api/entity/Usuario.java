@@ -29,13 +29,13 @@ public class Usuario {
 	private String clave;
 
 	@Column(nullable = false, length = 20)
-	private String rol; // CLIENTE o ADMIN
+	private String rol; // CLIENTE, STAFF o ADMIN
 
 	@Column(length = 255)
 	private String foto; // URL absoluta de la foto de perfil, o null si no tiene
 
 	// Borrado lógico: false = desactivado (no puede iniciar sesión).
-	// Con ddl-auto=validate la columna la crea db/init.sql, no Hibernate.
+	// Con ddl-auto=validate el esquema lo crea Flyway (db/migration), no Hibernate.
 	@Column(nullable = false)
 	private boolean activo = true;
 

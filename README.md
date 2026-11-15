@@ -1,26 +1,45 @@
 # El Constructor · API (Avance 3)
 
-API REST (Spring Boot 4.1.1, Java 17, PostgreSQL 16, JWT HS256) para la app
+API REST (Spring Boot 4.1.1, Java 17, PostgreSQL 18, JWT HS256) para la app
 móvil de la ferretería El Constructor. La consume `el-constructor-app`.
 
 ## Requisitos
 
-- JDK 17+ y Docker Desktop
-- Puerto `5433` libre en el host para Postgres, puerto `8080` para la API
+- JDK 17+ y PostgreSQL local (probado con 18.6) en el puerto `5432`
+- Puerto `8080` libre para la API
 
 ## Base de datos
 
+Solo una vez, se crean el rol y la base vacía (sin tablas):
+
 ```powershell
-docker compose up -d   # crea el-constructor-db (Postgres 16) en 5433
+.\db\crear-bd.ps1
 ```
 
-El script `db/init.sql` crea el esquema y seeds idempotentes: 2 usuarios y
-8 productos. OJO: `spring.jpa.hibernate.ddl-auto=validate`, Hibernate NO
-migra nada; todo cambio de entidad exige SQL manual + actualizar `init.sql`.
+El script es idempotente y pide la clave de `postgres` si no está en
+`pgpass`. También acepta `-PgPort`, `-AppUser`, `-AppPassword`, `-Database`.
 
-> Nota de esta máquina: el puerto 5433 está ocupado por otro Postgres, por
-> eso aquí la BD `el_constructor` vive en ese servidor con el rol dedicado
-> `constructor` (ver `AGENTS.md` en la raíz del proyecto).
+De ahí en adelante **el esquema lo manda el backend** al arrancar:
+
+1. **Flyway** aplica las migraciones de `src/main/resources/db/migration/`
+   (tablas, FKs e índices). Lleva el registro en `flyway_schema_history`.
+2. **Hibernate** solo valida (`ddl-auto=validate`): si una entidad no calza
+   con la BD, la API no arranca.
+3. **`DataLoader`** asegura los seeds: 2 usuarios y 8 productos (inserta
+   solo lo que falta y nunca pisa precio/stock editados). Además corrige la
+   URL de las 8 fotos base si cambió la IP LAN.
+
+### Cambiar el esquema
+
+Nunca edites una migración ya aplicada ni borres la base. Crea la siguiente:
+
+```
+src/main/resources/db/migration/V2__descripcion_del_cambio.sql
+```
+
+Reinicia la API y Flyway aplica solo lo pendiente.
+
+<!-- El puerto 5433 pertenece a otro proyecto en esta máquina; no usar. -->
 
 ## Ejecución
 
@@ -33,8 +52,8 @@ Variables de entorno útiles (tienen default de desarrollo):
 
 | Variable                    | Default                                      |
 | --------------------------- | -------------------------------------------- |
-| `SPRING_DATASOURCE_URL`     | `jdbc:postgresql://localhost:5433/el_constructor` |
-| `SPRING_DATASOURCE_USERNAME`| `postgres`                                   |
+| `SPRING_DATASOURCE_URL`     | `jdbc:postgresql://localhost:5432/el_constructor` |
+| `SPRING_DATASOURCE_USERNAME`| `constructor`                                |
 | `SPRING_DATASOURCE_PASSWORD`| `postgres123`                                |
 | `APP_IMG_BASE_URL`          | `http://<IP-LAN>:8080/api/img` (fotos nuevas) |
 | `JWT_SECRET`                | secreto solo-dev de 24 h de vigencia         |
@@ -87,9 +106,13 @@ separa rutas públicas de autenticadas.
 
 ```powershell
 .\mvnw.cmd test        # context-load contra BD real
-.\test-smoke.ps1       # 26 checks end-to-end, limpia sus datos y restaura stock
+.\test-smoke.ps1       # 26 checks end-to-end; limpia sus datos con psql local
 ```
+
+`test-smoke.ps1` acepta `-PgHost/-PgPort/-PgUser/-PgPassword/-PgDatabase` si
+la BD no está en `localhost:5432/el_constructor`.
 
 ## Seeds
 
 `cliente@test.com / 123456` (CLIENTE), `admin@test.com / admin123` (ADMIN).
+Los define `config/DataLoader.java`; no hay seeds en SQL.

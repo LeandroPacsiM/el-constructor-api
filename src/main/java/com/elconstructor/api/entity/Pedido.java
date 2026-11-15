@@ -27,9 +27,9 @@ public class Pedido {
 	private Long id;
 
 	@JsonIgnore // en el JSON se expone como "userId" vía PedidoResponse
-	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "usuario_id")
-	private Usuario usuario;
+	private Usuario usuario; // null en ventas de mostrador (sin cuenta)
 
 	@OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
 	private List<PedidoItem> items = new ArrayList<>();
@@ -42,6 +42,21 @@ public class Pedido {
 
 	@Column(nullable = false)
 	private LocalDateTime fecha;
+
+	// ONLINE (carrito del cliente) o TIENDA (venta de caja).
+	@Column(nullable = false, length = 10)
+	private String canal;
+
+	@JsonIgnore // en el JSON se expone como "vendedorId"/"vendedor" vía PedidoResponse
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "vendedor_id")
+	private Usuario vendedor; // STAFF/ADMIN que cobró; null en online
+
+	@Column(name = "codigo_recojo", length = 12)
+	private String codigoRecojo; // solo pedidos online
+
+	@Column(name = "cliente_nombre", length = 120)
+	private String clienteNombre; // opcional, venta de mostrador
 
 	public Long getId() {
 		return id;
@@ -81,5 +96,37 @@ public class Pedido {
 
 	public void setFecha(LocalDateTime fecha) {
 		this.fecha = fecha;
+	}
+
+	public String getCanal() {
+		return canal;
+	}
+
+	public void setCanal(String canal) {
+		this.canal = canal;
+	}
+
+	public Usuario getVendedor() {
+		return vendedor;
+	}
+
+	public void setVendedor(Usuario vendedor) {
+		this.vendedor = vendedor;
+	}
+
+	public String getCodigoRecojo() {
+		return codigoRecojo;
+	}
+
+	public void setCodigoRecojo(String codigoRecojo) {
+		this.codigoRecojo = codigoRecojo;
+	}
+
+	public String getClienteNombre() {
+		return clienteNombre;
+	}
+
+	public void setClienteNombre(String clienteNombre) {
+		this.clienteNombre = clienteNombre;
 	}
 }

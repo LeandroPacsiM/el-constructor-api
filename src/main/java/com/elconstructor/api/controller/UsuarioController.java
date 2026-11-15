@@ -56,10 +56,11 @@ public class UsuarioController {
 		return ResponseEntity.ok(new AuthResponse(jwt.generarToken(usuario), UsuarioResponse.de(usuario)));
 	}
 
-	// Registro con { nombre, documento, clave, rol } → 201 con el usuario (sin clave).
+	// Registro público: siempre crea CLIENTE. El rol del body se ignora a
+	// propósito; STAFF/ADMIN solo los asigna un ADMIN por PATCH /{id}/rol.
 	@PostMapping
 	public ResponseEntity<UsuarioResponse> registrar(@Valid @RequestBody RegistroUsuarioRequest req) {
-		Usuario creado = usuarios.registrar(req.nombre(), req.documento().trim(), req.clave(), req.rol());
+		Usuario creado = usuarios.registrar(req.nombre(), req.documento().trim(), req.clave(), "CLIENTE");
 		return ResponseEntity.status(HttpStatus.CREATED).body(UsuarioResponse.de(creado));
 	}
 
@@ -124,7 +125,7 @@ public class UsuarioController {
 		return UsuarioResponse.de(usuarios.obtenerPorId(id));
 	}
 
-	// Cambia el rol con { rol: CLIENTE|ADMIN }. Rol inválido → 400.
+	// Cambia el rol con { rol: CLIENTE|STAFF|ADMIN }. Rol inválido → 400.
 	// Quitarse el propio rol ADMIN → 400.
 	@PatchMapping("/{id}/rol")
 	public UsuarioResponse cambiarRol(@PathVariable Long id, @Valid @RequestBody CambiarRolRequest req) {

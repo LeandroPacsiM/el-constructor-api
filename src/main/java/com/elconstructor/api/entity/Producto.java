@@ -33,7 +33,7 @@ public class Producto {
 	private String imagen; // URL opcional, puede ser null
 
 	// Borrado lógico: false = descontinuado (no sale en el catálogo).
-	// Con ddl-auto=validate la columna la crea db/init.sql, no Hibernate.
+	// Con ddl-auto=validate el esquema lo crea Flyway (db/migration), no Hibernate.
 	@Column(nullable = false)
 	private boolean activo = true;
 
