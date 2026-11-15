@@ -51,7 +51,7 @@ Fuera de alcance de esta fase:
 | Acción | CLIENTE | STAFF | ADMIN |
 |--------|---------|-------|-------|
 | Ver catálogo público | sí | sí | sí |
-| Carrito y pedido online | sí | no | sí |
+| Carrito y pedido online | sí | no | no |
 | Ver sus propios pedidos | sí | no | no |
 | Ver pedidos online para preparar | no | sí | sí |
 | Venta de tienda (caja) | no | sí | sí |
@@ -172,8 +172,9 @@ Tabs según rol:
 
 - **CLIENTE:** Catálogo · Carrito · Pedidos · Perfil.
 - **STAFF:** Caja · Recojos · Perfil.
-- **ADMIN:** Caja · Recojos · Catálogo · Perfil (Usuarios/Productos/Pedidos/Dashboard
-  siguen en Perfil).
+- **ADMIN:** Catálogo (supervisión: publicados + inhabilitados, sin compra) · Perfil
+  (Usuarios/Productos/Pedidos/Dashboard siguen en Perfil; la gestión de
+  productos es donde crea, inhabilita y actualiza stock).
 
 Pantallas nuevas en `src/screens/staff/`:
 
@@ -189,7 +190,7 @@ Cambios en pantallas existentes:
 - `UsersScreen` / `UserDetailScreen`: filtro y selector con `STAFF`.
 - `OrdersAdminScreen`: canal, vendedor y código; filtros por canal.
 - `RoleBadge`: color propio para STAFF.
-- `App.js`: tabs por rol; el carrito solo aplica a CLIENTE (y ADMIN si compra).
+- `App.js`: tabs por rol; el carrito y Mis pedidos solo aplican a CLIENTE.
 
 ## 9. Web / desktop
 
