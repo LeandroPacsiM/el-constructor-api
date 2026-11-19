@@ -329,7 +329,7 @@ Check "limpieza" {
     Api PATCH "/productos/$prodId/estado" $tokA @{ activo = $false } | Out-Null
   }
   try {
-    Api PUT "/productos/1" $tokA @{ nombre = "Cemento Andino 42.5kg"; precio = 28.5; stock = $stockOrig; categoria = "Cemento"; imagen = "http://192.168.1.53:8080/api/img/cemento-andino.jpg" } | Out-Null
+    Api PUT "/productos/1" $tokA @{ nombre = "Cemento Andino 42.5kg"; precio = 28.5; stock = $stockOrig; categoria = "Cemento"; imagen = "http://192.168.18.228:8080/api/img/cemento-andino.jpg" } | Out-Null
   } catch {
     throw "no se pudo restaurar stock: $($_.Exception.Message)"
   }
