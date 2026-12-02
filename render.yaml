@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: el-constructor-api
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/productos
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: el-constructor-db
+          property: connectionString
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: el-constructor-db
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: el-constructor-db
+          property: password
+      - key: JWT_SECRET
+        generateValue: true
+      - key: APP_IMG_BASE_URL
+        value: https://el-constructor-api.onrender.com/api/img
+
+databases:
+  - name: el-constructor-db
+    databaseName: el_constructor_db
+    user: el_constructor_db_user
+    plan: free
+    postgresMajorVersion: "18"
+    region: oregon
